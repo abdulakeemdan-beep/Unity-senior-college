@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unity Senior College Portal</title>
+
+<style>
+body{
+    font-family: Arial;
+    margin:0;
+    background:#f2f2f2;
+}
+
+header{
+    background:#004080;
+    color:white;
+    text-align:center;
+    padding:15px;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    margin:20px auto;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    margin:15px 0;
+    border-radius:10px;
+    box-shadow:0 0 10px rgba(0,0,0,0.1);
+}
+
+input, select{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+}
+
+button{
+    background:#004080;
+    color:white;
+    padding:10px;
+    border:none;
+    width:100%;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0066cc;
+}
+
+.hidden{
+    display:none;
+}
+
+nav{
+    text-align:center;
+    margin:10px;
+}
+
+nav button{
+    width:auto;
+    margin:5px;
+    padding:10px 15px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>UNITY SENIOR COLLEGE PORTAL</h2>
+</header>
+
+<nav>
+<button onclick="showTeacher()">Teacher Login</button>
+<button onclick="showStudent()">Student Login</button>
+</nav>
+
+<div class="container">
+
+<!-- TEACHER SECTION -->
+<div id="teacherSection" class="card hidden">
+<h3>Teacher Login</h3>
+<input type="text" id="tUser" placeholder="Username">
+<input type="password" id="tPass" placeholder="Password">
+<button onclick="teacherLogin()">Login</button>
+</div>
+
+<!-- TEACHER DASHBOARD -->
+<div id="teacherDash" class="card hidden">
+<h3>Upload / Edit Student Result</h3>
+
+<input type="text" id="studentNo" placeholder="Student No (001-080)">
+<input type="number" id="math" placeholder="Mathematics">
+<input type="number" id="english" placeholder="English">
+<input type="number" id="physics" placeholder="Physics">
+<input type="number" id="chemistry" placeholder="Chemistry">
+
+<button onclick="saveResult()">Save Result</button>
+<button onclick="logout()">Logout</button>
+</div>
+
+<!-- STUDENT SECTION -->
+<div id="studentSection" class="card hidden">
+<h3>Student Login</h3>
+<input type="text" id="sNo" placeholder="Enter Student No (001-080)">
+<button onclick="studentLogin()">View Result</button>
+</div>
+
+<!-- RESULT OUTPUT -->
+<div id="resultBox" class="card hidden"></div>
+
+</div>
+
+<script>
+// Load stored results or create empty
+let results = JSON.parse(localStorage.getItem("results")) || {};
+
+// NAVIGATION
+function showTeacher(){
+    document.getElementById("teacherSection").style.display="block";
+    document.getElementById("studentSection").style.display="none";
+    document.getElementById("teacherDash").style.display="none";
+    document.getElementById("resultBox").style.display="none";
+}
+
+function showStudent(){
+    document.getElementById("teacherSection").style.display="none";
+    document.getElementById("studentSection").style.display="block";
+    document.getElementById("teacherDash").style.display="none";
+    document.getElementById("resultBox").style.display="none";
+}
+
+// TEACHER LOGIN
+function teacherLogin(){
+    let u = document.getElementById("tUser").value;
+    let p = document.getElementById("tPass").value;
+
+    if(u==="admin" && p==="1234"){
+        document.getElementById("teacherSection").style.display="none";
+        document.getElementById("teacherDash").style.display="block";
+    } else {
+        alert("Wrong login details");
+    }
+}
+
+// SAVE / EDIT RESULT
+function saveResult(){
+    let no = document.getElementById("studentNo").value;
+
+    if(no < "001" || no > "080"){
+        alert("Invalid Student Number");
+        return;
+    }
+
+    results[no] = {
+        math: document.getElementById("math").value,
+        english: document.getElementById("english").value,
+        physics: document.getElementById("physics").value,
+        chemistry: document.getElementById("chemistry").value
+    };
+
+    localStorage.setItem("results", JSON.stringify(results));
+
+    alert("Result Saved Successfully");
+}
+
+// STUDENT LOGIN / VIEW RESULT
+function studentLogin(){
+    let no = document.getElementById("sNo").value;
+
+    let data = JSON.parse(localStorage.getItem("results")) || {};
+
+    let box = document.getElementById("resultBox");
+    box.style.display="block";
+
+    if(data[no]){
+        box.innerHTML = `
+        <h3>Result for Student ${no}</h3>
+        Mathematics: ${data[no].math} <br>
+        English: ${data[no].english} <br>
+        Physics: ${data[no].physics} <br>
+        Chemistry: ${data[no].chemistry}
+        `;
+    } else {
+        box.innerHTML = "No result found for this student.";
+    }
+}
+
+// LOGOUT
+function logout(){
+    document.getElementById("teacherDash").style.display="none";
+    showTeacher();
+}
+</script>
+
+</body>
+</html>
